@@ -1,4 +1,4 @@
-import { API_BASE_URL } from "./config.js";
+﻿import { API_BASE_URL } from "./config.js";
 
 async function request(path, method = "GET", body) {
   const options = { method };
@@ -7,33 +7,14 @@ async function request(path, method = "GET", body) {
     options.body = JSON.stringify(body);
   }
 
-  let response;
-  try {
-    response = await fetch(API_BASE_URL + path, options);
-  } catch (err) {
-    throw new Error("Cannot reach the server. Please check your connection or try again shortly.");
-  }
-
-  let data = null;
-  try {
-    data = await response.json();
-  } catch (err) {
-    data = null;
-  }
+  const response = await fetch(API_BASE_URL + path, options);
+  const data = await response.json();
 
   if (!response.ok) {
-    throw new Error((data && data.message) || `Request failed (status ${response.status}).`);
+    throw new Error(data.message || "The request failed.");
   }
-  return data;
-}
 
-function pickFields(record) {
-  return {
-    title: record.title,
-    category: record.category,
-    description: record.description,
-    status: record.status
-  };
+  return data;
 }
 
 export const recordService = {
@@ -44,12 +25,12 @@ export const recordService = {
     return request(`/api/records/${id}`);
   },
   create(record) {
-    return request("/api/records", "POST", pickFields(record));
+    return request("/api/records", "POST", record);
   },
   update(id, record) {
-    return request(`/api/records/${id}`, "PUT", pickFields(record));
+    return request(`/api/records/${id}`, "PUT", record);
   },
   remove(id) {
     return request(`/api/records/${id}`, "DELETE");
-  }
+  },
 };
